@@ -1,0 +1,81 @@
+---
+title: "physical activity and sleep hours"
+author: "Stephen"
+date: "2025-12-02"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+# Load the NHANES dataset
+
+```{r}
+library(NHANES)
+data(NHANES)
+
+# Double-checking
+head(NHANES)
+str(NHANES)
+```
+# Summarize variables of interest
+```{r}
+summary(NHANES$Age)
+summary(NHANES$Gender)
+summary(NHANES$SleepHrsNight)
+summary(NHANES$PhysActive)
+summary(NHANES$Education)
+summary(NHANES$BMI)
+summary(NHANES$HHIncome)
+```
+
+# Create Binary Variable 
+```{r}
+# Physical activity (Active: 1 = Yes, 0 = No)
+NHANES$Active <- ifelse(NHANES$PhysActive == "Yes", 1, 0)
+
+# Summarize the new variable
+table(NHANES$Active)
+```
+
+# Summarize sleep hours by physical activity status
+```{r}
+tapply(NHANES$SleepHrsNight, NHANES$Active, summary)
+```
+# Two sample T-test
+```{r}
+# Test whether sleep hours differs by physical activity status
+ttest_result <- t.test(NHANES$SleepHrsNight ~ NHANES$Active)
+print(ttest_result)
+```
+# Model sleep hours as a function of physical activity(Simple linear regression)
+```{r}
+model1 <- lm(NHANES$SleepHrsNight ~ NHANES$Active)
+summary(model1)
+```
+# Multiple Linear Regression
+```{r}
+# Adding age, gender, and general health as a control variable
+model2 <- lm(SleepHrsNight ~ Age + Gender + Active , data = NHANES)
+summary(model2)
+```
+
+# Adding additional potential confounders 
+```{r}
+model3 <- lm(SleepHrsNight ~ Age + Gender + Education + BMI + HHIncome + Active , data = NHANES)
+summary(model3)
+```
+
+# Adding an interaction term between Active and Age
+```{r}
+model4 <- lm(SleepHrsNight ~ Age + Gender + Active + Age * Active, data = NHANES)
+summary(model4)
+```
+
+#Calculate VIF 
+```{r}
+install.packages("car")
+library("car")
+vif(model4, type = "predictor")
+```
+
